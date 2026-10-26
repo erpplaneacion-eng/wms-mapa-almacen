@@ -48,7 +48,9 @@ Página principal. Carga datos vía `fetch` y renderiza el mapa.
 Muestra todos los códigos agrupados por categoría (INVASEO, INVBIOSEGU, INVCARNES, etc.) con colores únicos por categoría. No tiene lógica de carga; los datos están hardcodeados en el HTML. Usa Google Fonts (Bebas Neue, IBM Plex).
 
 ### `tarjetas-codigos.html` — Tarjetas imprimibles
-Genera hojas A4/Carta con tarjetas de 4×4 (16 por hoja), optimizadas para impresión física. Usa Tailwind CDN + JsBarcode.
+Genera hojas carta horizontal con tarjetas de 4 columnas × 2 filas (8 por hoja), optimizadas para impresión física. Usa Tailwind CDN + JsBarcode. Los códigos están hardcodeados en `CODIGOS_BASE` y `CODIGOS_NUEVOS` (se combinan y deduplican).
+
+Para cambiar la distribución hay que mover juntos: `grid-template-rows`/`grid-template-columns` de `.card-sheet`, `porHoja` en `renderHojas()`, y los tamaños de `.tarjeta h2`, `.tarjeta svg` (`max-height`), `.tarjeta-logo` y `height` de JsBarcode. En `@media print` la hoja tiene altura fija (`calc(8.5in - 16mm - 2px)`) y se anula el padding de `<main>`; sin eso la última fila se desborda a la página siguiente. Verificar con `chrome --headless=new --print-to-pdf=salida.pdf file:///.../tarjetas-codigos.html` y revisar que el número de páginas sea `ceil(códigos / porHoja)`.
 
 ### `tarjetas-usuarios.html` — Tarjetas de usuario
 Tarjetas imprimibles (9 por hoja) con código de barras de usuario y contraseña. Los datos están hardcodeados en el array `USUARIOS` del `<script>` inline; `renderHojas()` las pagina. CSS propio (sin Tailwind). La fuente original de usuarios es `data/CODIGO DE LOS USUARIOS.xlsx`.
