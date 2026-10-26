@@ -22,9 +22,15 @@ npx serve .
 python -m http.server 8080
 ```
 
-`barcoder.html` y `tarjetas-codigos.html` no hacen fetch y funcionan directamente desde `file://`.
+`barcoder.html`, `tarjetas-codigos.html` y `tarjetas-usuarios.html` no hacen fetch y funcionan directamente desde `file://`.
 
-## Arquitectura: tres páginas independientes
+No hay tests, linter ni `package.json`. Verificar cambios abriendo la página en el navegador (y la vista previa de impresión para cambios en `@media print`).
+
+`AGENTS.md` es una versión antigua de este archivo (de cuando todo vivía en `index.html` con solo G–J); no reflejarla como verdad.
+
+## Arquitectura: cuatro páginas independientes
+
+Se enlazan entre sí con botones `<a href>` en el header de cada página.
 
 ### `index.html` — Mapa visual del almacén
 Página principal. Carga datos vía `fetch` y renderiza el mapa.
@@ -44,9 +50,16 @@ Muestra todos los códigos agrupados por categoría (INVASEO, INVBIOSEGU, INVCAR
 ### `tarjetas-codigos.html` — Tarjetas imprimibles
 Genera hojas A4/Carta con tarjetas de 4×4 (16 por hoja), optimizadas para impresión física. Usa Tailwind CDN + JsBarcode.
 
+### `tarjetas-usuarios.html` — Tarjetas de usuario
+Tarjetas imprimibles (9 por hoja) con código de barras de usuario y contraseña. Los datos están hardcodeados en el array `USUARIOS` del `<script>` inline; `renderHojas()` las pagina. CSS propio (sin Tailwind). La fuente original de usuarios es `data/CODIGO DE LOS USUARIOS.xlsx`.
+
 ## Datos: `data/`
 
 `data/manifest.json` lista todos los archivos JSON a cargar. Para añadir una nueva zona, crear el archivo JSON y agregarlo al manifest.
+
+- `data/base.json` — zonas pequeñas: G, H, I, J, Panadería (FP) y Aseo (EP).
+- `data/ubicacion_piso_{k,l,m,n}_parte_N.json` — las zonas de piso, partidas en varios archivos.
+- `datos-muestra.json` (raíz) — no lo referencia ningún código; es un remanente.
 
 Cada ítem:
 ```json
@@ -70,8 +83,9 @@ gridColumn = x + (bloque - 1)
 - M: `8 - y` (7 niveles)
 - N: `6 - y` (5 niveles)
 - Panadería, Aseo: `y` directo (y=1 arriba)
+- Cualquier otra zona: `4 - y` (fallback)
 
-Las dimensiones de cada grid están en `styles.css` (clases `.grid-frio-*`). Si se añade una nueva zona, hay que definir su clase CSS y su caso en el `if/else` de `generarMapa()`.
+Las dimensiones de cada grid están en `styles.css` (clases `.grid-frio-*`). Si se añade una nueva zona, hay que tocar: su clase CSS, el contenedor en `index.html`, y **dos** `if/else` en `generarMapa()` (cálculo de `gridRow` y el que hace `appendChild` al grid correcto). Una zona sin caso en el segundo `if/else` se descarta en silencio.
 
 ## Clases CSS clave para impresión
 
@@ -85,5 +99,5 @@ Las dimensiones de cada grid están en `styles.css` (clases `.grid-frio-*`). Si 
 ## Librerías externas (CDN)
 
 - **Tailwind CSS** — `index.html`, `tarjetas-codigos.html`.
-- **JsBarcode 3.11.5** — generación de códigos CODE128 en `<svg>`. En `barcoder.html` viene de cdnjs; en las otras dos de jsDelivr.
+- **JsBarcode 3.11.5** — generación de códigos CODE128 en `<svg>`. En `barcoder.html` viene de cdnjs; en las demás de jsDelivr.
 - **Google Fonts** — solo en `barcoder.html`.
