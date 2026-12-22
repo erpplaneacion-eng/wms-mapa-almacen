@@ -45,7 +45,9 @@ Página principal. Carga datos vía `fetch` y renderiza el mapa.
   - `togglePanel()` — colapsa/expande el panel izquierdo.
 
 ### `barcoder.html` — Catálogo de inventario
-Muestra todos los códigos agrupados por categoría (INVASEO, INVBIOSEGU, INVCARNES, etc.) con colores únicos por categoría. No tiene lógica de carga; los datos están hardcodeados en el HTML. Usa Google Fonts (Bebas Neue, IBM Plex).
+Muestra todos los códigos agrupados por categoría (INVASEO, INVBIOSEGU, INVCARNES, etc.) con colores únicos por categoría. No tiene lógica de carga; los datos están hardcodeados en el array `items` del HTML. Usa Google Fonts (Bebas Neue, IBM Plex).
+
+Cada ítem: `{d: descripción, u: unidad, t: categoría, c: código interno, b?: código de barras}`. `b` solo existe cuando el código de barras del WMS difiere del interno (EAN); el SVG codifica `b || c`. La fuente es la exportación de productos del WMS (`Productos.xlsx`: columnas Código, Código de barras, Descripción, Categoría, Unidad de manejo). Ese Excel trae la Ñ dañada (`Ã?`), hay que corregirla al regenerar.
 
 ### `tarjetas-codigos.html` — Tarjetas imprimibles
 Genera hojas carta horizontal con tarjetas de 4 columnas × 2 filas (8 por hoja), optimizadas para impresión física. Usa Tailwind CDN + JsBarcode. Los códigos están hardcodeados en `CODIGOS_BASE` y `CODIGOS_NUEVOS` (se combinan y deduplican).
